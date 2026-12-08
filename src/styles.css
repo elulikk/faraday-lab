@@ -186,3 +186,27 @@ input:focus { outline: none; border-color: var(--acc); box-shadow: 0 0 0 3px var
 .ac-estudio { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 16px; border-radius: var(--r); background: #0e0d10; border: 1px solid var(--line); color: inherit; text-decoration: none; }
 .ac-estudio img { width: 220px; height: auto; }
 .ac-lugar { color: var(--dim); font-size: 12px; }
+
+/* ---------- actualizaciones (estilo ERIK) ---------- */
+.upd {
+  position: fixed; z-index: 7; left: 10px; right: 10px; bottom: calc(var(--nav-h) + env(safe-area-inset-bottom) + 10px);
+  max-width: 500px; margin: 0 auto; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px;
+  background: var(--surf2); border: 1px solid var(--acc); border-radius: 14px; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+  animation: entra 200ms ease-out;
+}
+.upd-cab { display: flex; align-items: flex-start; gap: 8px; }
+.upd-cab b { display: block; font-family: var(--f-tit); font-size: 17px; color: var(--acc); }
+.upd-sub { font-size: 12px; color: var(--dim); }
+.upd-x { min-height: 36px; min-width: 36px; margin: -6px -8px 0 0; font-size: 15px; }
+.upd-ver { align-self: flex-start; background: none; border: 0; padding: 0; color: var(--txt); text-decoration: underline; cursor: pointer; font-size: 13px; }
+.upd-lista { margin: 0; padding-left: 18px; font-size: 13px; color: var(--dim); max-height: 30vh; overflow: auto; }
+.btn.pri { background: var(--acc); color: #1a1206; border-color: var(--acc); }
+.btn.pri:active { filter: brightness(0.9); }
+.upd-btn { width: 100%; }
+.upd-prog { display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: var(--dim); }
+.upd-barra { height: 8px; border-radius: 4px; background: var(--bg); overflow: hidden; }
+.upd-barra i { display: block; height: 100%; background: var(--acc); transition: width 200ms; }
+.upd-err { margin: 0; color: #ffb3ab; font-size: 13px; }
+.ac-upd { display: flex; flex-direction: column; align-items: center; gap: 6px; margin-top: 8px; }
+.ac-upd span { font-size: 12px; color: var(--dim); }
+.btn:disabled { opacity: 0.5; cursor: default; }

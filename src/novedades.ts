@@ -7,6 +7,15 @@ export interface Version {
 
 export const NOVEDADES: Version[] = [
   {
+    v: '1.1.0',
+    fecha: '07/12/2026',
+    cambios: [
+      'Se actualiza sola: busca versión nueva al abrir, cada 3 horas y al volver a la app; avisa con las novedades y el botón «Actualizar Faraday Lab».',
+      'Acerca de: botón «Buscar actualizaciones».',
+      'Ícono nuevo para instalarla en el celu y acceso directo en el escritorio.',
+    ],
+  },
+  {
     v: '1.0.0',
     fecha: '07/12/2026',
     cambios: [

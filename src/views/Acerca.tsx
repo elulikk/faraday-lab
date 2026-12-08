@@ -1,13 +1,27 @@
 import { NOVEDADES, VERSION } from '../novedades';
 import { Logo } from '../components/Dibujos';
+import type { useActualizador } from '../actualizador';
 
-export function Acerca() {
+export function Acerca({ act }: { act: ReturnType<typeof useActualizador> }) {
+  const e = act.estado;
+  const txt =
+    e.fase === 'buscando' ? 'Buscando…'
+    : e.fase === 'al-dia' ? 'Estás en la última versión.'
+    : e.fase === 'hay' || e.fase === 'bajando' ? `Hay versión nueva: v${e.nueva.v} (abajo).`
+    : e.fase === 'error' ? e.msg
+    : 'Se busca sola al abrir y cada 3 horas.';
   return (
     <div className="pag acerca">
       <section className="ac-cab">
         <Logo alto={56} />
         <h1>FARADAY LAB</h1>
         <p className="ac-ver">Versión {VERSION}</p>
+        <div className="ac-upd">
+          <button type="button" className="btn" onClick={() => act.buscar(true)} disabled={e.fase === 'buscando' || e.fase === 'bajando'}>
+            Buscar actualizaciones
+          </button>
+          <span>{txt}</span>
+        </div>
         <p className="ac-desc">
           Calculadora de capacitores y resistencias para el taller: código impreso, bandas de color y valor a colores.
           Basada en la planilla CAPACITORES.xlsm.

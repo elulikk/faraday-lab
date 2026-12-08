@@ -4,6 +4,8 @@ import { Codigo } from './views/Codigo';
 import { Colores } from './views/Colores';
 import { Valor } from './views/Valor';
 import { Acerca } from './views/Acerca';
+import { useActualizador } from './actualizador';
+import { AvisoActualizar } from './components/AvisoActualizar';
 
 const TABS = ['codigo', 'colores', 'valor'] as const;
 const RUTAS = [...TABS, 'acerca'] as const;
@@ -46,6 +48,7 @@ const INFO: Record<Tab, { t: string; sub: string; ico: JSX.Element }> = {
 export function App() {
   const [ruta, ir] = useHash(RUTAS, 'codigo');
   const tab = ruta === 'acerca' ? null : ruta;
+  const act = useActualizador();
   return (
     <div className="app">
       <header className="top">
@@ -72,8 +75,10 @@ export function App() {
         {tab === 'codigo' && <Codigo />}
         {tab === 'colores' && <Colores />}
         {tab === 'valor' && <Valor />}
-        {ruta === 'acerca' && <Acerca />}
+        {ruta === 'acerca' && <Acerca act={act} />}
       </main>
+
+      <AvisoActualizar act={act} />
 
       <nav className="nav" aria-label="Calculadoras">
         {TABS.map((k) => (

@@ -10,6 +10,14 @@ App: https://elulikk.github.io/faraday-lab/
 
 Recuerda lo último que cargaste, guarda los códigos recientes, tocar un resultado lo copia, y el botón atrás del celu vuelve a la pestaña anterior. El botón (i) abre Acerca de con las novedades (`src/novedades.ts`).
 
+## Actualizaciones (estilo ERIK)
+
+Cada build publica `version.json` (versión, id de build y novedades). La app lo revisa al abrir, cada 3 horas y al volver a la pestaña; si hay otra versión, muestra el cartel con las novedades y el botón «Actualizar Faraday Lab», que baja la versión nueva completa y recién entonces recarga. Código: `src/actualizador.ts`.
+
+Para sacar una versión: sumar la entrada arriba de todo en `src/novedades.ts`, subir `version` en `package.json` y `npm run publicar`.
+
+Acceso directo de escritorio: Chrome en modo app con `icono/faraday-lab.ico`.
+
 ## Desarrollo
 
 ```
