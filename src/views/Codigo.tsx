@@ -1,0 +1,141 @@
+import { useEffect, useRef } from 'react';
+import { leerCodigo, type ModoTension } from '../logica';
+import { useGuardado, toque } from '../util';
+import { CapDisco } from '../components/Dibujos';
+import { Resultado } from '../components/Resultado';
+import { TENSIONES, TOLERANCIAS } from '../datos';
+
+const EJEMPLOS = ['104K', '473J', '2A104J', '1H222K', 'GY112J', '220M'];
+
+export function Codigo() {
+  const [cod, setCod] = useGuardado('codigo', 'GY112J');
+  const [modo, setModo] = useGuardado<ModoTension>('modoTension', 'auto');
+  const [hist, setHist] = useGuardado<string[]>('historial', []);
+  const r = leerCodigo(cod, modo);
+  const inp = useRef<HTMLInputElement>(null);
+
+  // Guarda en el historial los códigos válidos, un rato después de dejar de escribir.
+  useEffect(() => {
+    if (r.pf === null) return;
+    const c = cod.toUpperCase().trim();
+    const t = setTimeout(() => setHist((h) => [c, ...h.filter((x) => x !== c)].slice(0, 8)), 1500);
+    return () => clearTimeout(t);
+  }, [cod, r.pf, setHist]);
+
+  const poner = (c: string) => {
+    toque();
+    setCod(c);
+  };
+
+  return (
+    <div className="pag">
+      <CapDisco texto={cod.toUpperCase()} />
+
+      <label className="campo">
+        <span className="etq">Código impreso</span>
+        <div className="campo-fila">
+          <input
+            ref={inp}
+            className="cod-in"
+            value={cod}
+            onChange={(e) => setCod(e.target.value.toUpperCase().slice(0, 8))}
+            placeholder="ej. 104K"
+            autoCapitalize="characters"
+            autoComplete="off"
+            autoCorrect="off"
+            spellCheck={false}
+            enterKeyHint="done"
+            onKeyDown={(e) => e.key === 'Enter' && inp.current?.blur()}
+            aria-describedby="cod-ayuda"
+          />
+          {cod && (
+            <button type="button" className="btn ghost borrar" onClick={() => { setCod(''); inp.current?.focus(); }} aria-label="Borrar código">
+              ✕
+            </button>
+          )}
+        </div>
+      </label>
+
+      <div className="fila-ent">
+        <span className="etq">Prefijo de tensión</span>
+        <div className="seg" role="radiogroup" aria-label="Prefijo de tensión">
+          {(['auto', 'si', 'no'] as const).map((m) => (
+            <button
+              key={m}
+              type="button"
+              role="radio"
+              aria-checked={modo === m}
+              className={modo === m ? 'on' : ''}
+              onClick={() => { toque(); setModo(m); }}
+            >
+              {m === 'auto' ? 'Auto' : m === 'si' ? 'Sí' : 'No'}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {r.partes.length > 0 && (
+        <div className="partes">
+          {r.partes.map((p, i) => (
+            <div key={i} className={'parte' + (p.ok ? '' : ' mal')}>
+              <span className="parte-txt">{p.texto}</span>
+              <span className="parte-que">{p.que}</span>
+              <span className="parte-val">{p.valor}</span>
+            </div>
+          ))}
+        </div>
+      )}
+      {r.error && cod && <p className="aviso">{r.error}</p>}
+
+      <Resultado
+        pf={r.pf}
+        extra={[
+          { k: 'Tensión máx.', v: r.conTension ? (r.tension ? `${r.tension.toLocaleString('es-AR')} V` : 'desconocida') : 'sin prefijo' },
+          { k: 'Tolerancia', v: r.tolerancia },
+        ]}
+      />
+
+      <div id="cod-ayuda">
+        <span className="etq">{hist.length ? 'Recientes' : 'Ejemplos'}</span>
+        <div className="chips">
+          {(hist.length ? hist : EJEMPLOS).map((c) => (
+            <button key={c} type="button" className="chip" onClick={() => poner(c)}>
+              {c}
+            </button>
+          ))}
+          {hist.length > 0 && (
+            <button type="button" className="chip ghost" onClick={() => setHist([])}>
+              Limpiar
+            </button>
+          )}
+        </div>
+      </div>
+
+      <details className="ayuda">
+        <summary>¿Cómo se lee el código?</summary>
+        <p>
+          <b>[tensión]</b> <b>2 cifras</b> <b>multiplicador</b> <b>[tolerancia]</b>. El valor sale en picofaradios: cifras × 10
+          <sup>multiplicador</sup>. Ej.: <b>104K</b> = 10 × 10⁴ pF = 100 nF, ±10%.
+        </p>
+        <div className="tablas">
+          <table>
+            <thead><tr><th>Prefijo</th><th>Tensión</th></tr></thead>
+            <tbody>
+              {Object.entries(TENSIONES).map(([k, v]) => (
+                <tr key={k}><td>{k}</td><td>{v.toLocaleString('es-AR')} V</td></tr>
+              ))}
+            </tbody>
+          </table>
+          <table>
+            <thead><tr><th>Letra</th><th>Tolerancia</th></tr></thead>
+            <tbody>
+              {Object.entries(TOLERANCIAS).map(([k, v]) => (
+                <tr key={k}><td>{k}</td><td>{v}</td></tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </details>
+    </div>
+  );
+}
