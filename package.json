@@ -6,7 +6,8 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "publicar": "node scripts/publicar.cjs"
   },
   "dependencies": {
     "@fontsource/chakra-petch": "^5.3.1",
