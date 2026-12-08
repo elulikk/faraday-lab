@@ -16,6 +16,7 @@ Recuerda lo último que cargaste, guarda los códigos recientes, tocar un result
 npm install
 npm run dev      # http://localhost:5180
 npm run build    # genera dist/
+npm run publicar # sube dist/ a la rama gh-pages (GitHub Pages)
 ```
 
 Las tablas (tensiones, tolerancias, colores) están en `src/datos.ts`; las fórmulas en `src/logica.ts`.
