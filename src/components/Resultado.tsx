@@ -1,20 +1,31 @@
 import { useState } from 'react';
-import { enUnidades, SIMBOLO } from '../logica';
+import { enUnidades, UNIDADES, type Sistema } from '../logica';
 import { toque } from '../util';
 
-/** Valor en pF / nF / µF, con la unidad más cómoda destacada. Tocar una fila copia el valor. */
-export function Resultado({ pf, extra }: { pf: number | null; extra?: { k: string; v: string | null }[] }) {
-  const [copiado, setCopiado] = useState<string | null>(null);
-  const u = pf === null ? null : enUnidades(pf);
+/**
+ * Valor en sus tres unidades (pF/nF/µF o Ω/kΩ/MΩ), con la más cómoda destacada.
+ * Tocar una fila copia el valor.
+ */
+export function Resultado({
+  valor,
+  sistema,
+  extra,
+}: {
+  valor: number | null;
+  sistema: Sistema;
+  extra?: { k: string; v: string | null }[];
+}) {
+  const [copiado, setCopiado] = useState<number | null>(null);
+  const u = valor === null ? null : enUnidades(valor);
+  const sim = UNIDADES[sistema];
 
-  const copiar = (clave: keyof typeof SIMBOLO) => {
+  const copiar = (i: number) => {
     if (!u) return;
-    const txt = `${u[clave]} ${SIMBOLO[clave]}`;
-    navigator.clipboard?.writeText(txt).then(
+    navigator.clipboard?.writeText(`${u.v[i]} ${sim[i]}`).then(
       () => {
         toque(12);
-        setCopiado(clave);
-        setTimeout(() => setCopiado((c) => (c === clave ? null : c)), 1200);
+        setCopiado(i);
+        setTimeout(() => setCopiado((c) => (c === i ? null : c)), 1200);
       },
       () => {},
     );
@@ -23,18 +34,18 @@ export function Resultado({ pf, extra }: { pf: number | null; extra?: { k: strin
   return (
     <section className="res" aria-live="polite">
       <div className="res-uni">
-        {(['pF', 'nF', 'uF'] as const).map((k) => (
+        {[0, 1, 2].map((i) => (
           <button
-            key={k}
+            key={i}
             type="button"
-            className={'res-fila' + (u?.mejor === k ? ' on' : '')}
-            onClick={() => copiar(k)}
+            className={'res-fila' + (u?.mejor === i ? ' on' : '')}
+            onClick={() => copiar(i)}
             disabled={!u}
-            aria-label={u ? `${u[k]} ${SIMBOLO[k]}, tocá para copiar` : undefined}
+            aria-label={u ? `${u.v[i]} ${sim[i]}, tocá para copiar` : undefined}
           >
-            <span className="res-num">{u ? u[k] : '—'}</span>
-            <span className="res-u">{SIMBOLO[k]}</span>
-            {copiado === k && <span className="res-ok">Copiado</span>}
+            <span className="res-num">{u ? u.v[i] : '—'}</span>
+            <span className="res-u">{sim[i]}</span>
+            {copiado === i && <span className="res-ok">Copiado</span>}
           </button>
         ))}
       </div>

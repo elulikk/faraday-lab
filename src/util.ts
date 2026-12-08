@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 
-const PRE = 'faradio.';
+const PRE = 'faradaylab.';
 
 /** useState que se recuerda entre visitas (localStorage). */
 export function useGuardado<T>(clave: string, inicial: T) {

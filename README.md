@@ -1,12 +1,14 @@
-# FARADIO · Capacitores
+# Faraday Lab
 
-Calculadora de capacitores para el navegador, pensada para el celular. Replica la planilla `CAPACITORES.xlsm`:
+Calculadora de capacitores y resistencias para el navegador, pensada para el celular. Replica la planilla `CAPACITORES.xlsm`. Por **Tiniebla Studio**.
 
-- **Código** — código impreso (ej. `104K`, `2A473J`, `GY112J`) → valor en pF / nF / µF, tensión máxima y tolerancia. El prefijo de tensión se detecta solo (o se fuerza con Sí/No, como la casilla del Excel).
-- **Colores** — bandas de color (1.ª, 2.ª, multiplicador, tolerancia) → valor.
-- **A colores** — valor → bandas de color, con botones ±1, 10, 100, 1k, 1M pF (mantener apretado repite) y el código impreso equivalente.
+App: https://elulikk.github.io/faraday-lab/
 
-Recuerda lo último que cargaste, guarda los códigos recientes, tocar un resultado lo copia, y el botón atrás del celu vuelve a la pestaña anterior.
+- **Capacitor**: código impreso (ej. `104K`, `2A473J`, `GY112J`) → valor en pF / nF / µF, tensión máxima y tolerancia. El prefijo de tensión se detecta solo (o se fuerza con Sí/No, como la casilla del Excel).
+- **Resistencia**: bandas de color (1.ª, 2.ª, multiplicador, tolerancia) → Ω / kΩ / MΩ.
+- **Ω → colores**: valor → bandas de color, con botones ±1, 10, 100, 1k, 1M (mantener apretado repite).
+
+Recuerda lo último que cargaste, guarda los códigos recientes, tocar un resultado lo copia, y el botón atrás del celu vuelve a la pestaña anterior. El botón (i) abre Acerca de con las novedades (`src/novedades.ts`).
 
 ## Desarrollo
 
@@ -17,3 +19,7 @@ npm run build    # genera dist/
 ```
 
 Las tablas (tensiones, tolerancias, colores) están en `src/datos.ts`; las fórmulas en `src/logica.ts`.
+
+---
+
+Tiniebla Studio · San Martín de los Andes, Argentina

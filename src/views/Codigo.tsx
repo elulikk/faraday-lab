@@ -88,7 +88,8 @@ export function Codigo() {
       {r.error && cod && <p className="aviso">{r.error}</p>}
 
       <Resultado
-        pf={r.pf}
+        sistema="cap"
+        valor={r.pf}
         extra={[
           { k: 'Tensión máx.', v: r.conTension ? (r.tension ? `${r.tension.toLocaleString('es-AR')} V` : 'desconocida') : 'sin prefijo' },
           { k: 'Tolerancia', v: r.tolerancia },

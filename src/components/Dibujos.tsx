@@ -11,10 +11,10 @@ export function Logo({ alto = 26 }: { alto?: number }) {
 }
 
 /**
- * Capacitor de poliéster con bandas de color (el de "caramelito").
+ * Resistencia axial con bandas de color.
  * `sel` resalta la banda elegida; `onBanda` permite tocar cada banda.
  */
-export function CapBandas({
+export function ResBandas({
   bandas,
   sel,
   onBanda,
@@ -26,12 +26,12 @@ export function CapBandas({
   const X = [74, 118, 162, 214];
   const W = 30;
   return (
-    <svg className="cap" viewBox="0 0 300 150" role="img" aria-label="Capacitor con bandas de color">
+    <svg className="cap" viewBox="0 0 300 122" role="img" aria-label="Resistencia con bandas de color">
       <defs>
         <linearGradient id="cuerpo" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#4a5468" />
-          <stop offset="0.45" stopColor="#2b3242" />
-          <stop offset="1" stopColor="#1a1f2a" />
+          <stop offset="0" stopColor="#ecd9ad" />
+          <stop offset="0.45" stopColor="#cfb27a" />
+          <stop offset="1" stopColor="#9c7f4c" />
         </linearGradient>
         <linearGradient id="brillo" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stopColor="#fff" stopOpacity="0.32" />
@@ -42,7 +42,7 @@ export function CapBandas({
           <rect x="44" y="14" width="212" height="92" rx="24" />
         </clipPath>
       </defs>
-      <path d="M110 104v44M190 104v44" stroke="#b7bcc4" strokeWidth="4" strokeLinecap="round" />
+      <path d="M4 60h44M252 60h44" stroke="#b7bcc4" strokeWidth="5" strokeLinecap="round" />
       <rect x="44" y="14" width="212" height="92" rx="24" fill="url(#cuerpo)" />
       <g clipPath="url(#forma)">
         {bandas.map((b, i) => {
@@ -55,7 +55,7 @@ export function CapBandas({
                 width={W}
                 height={100}
                 fill={c ? c.hex : 'transparent'}
-                stroke={c ? 'none' : '#6b7486'}
+                stroke={c ? 'none' : '#7a6440'}
                 strokeDasharray={c ? undefined : '4 4'}
               />
               {/* zona táctil más ancha que la banda */}

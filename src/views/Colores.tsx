@@ -1,7 +1,7 @@
 import { COLORES, color, type ColorId } from '../datos';
 import { valorDeBandas, type Bandas } from '../logica';
 import { useGuardado, toque } from '../util';
-import { CapBandas } from '../components/Dibujos';
+import { ResBandas } from '../components/Dibujos';
 import { Resultado } from '../components/Resultado';
 
 const NOMBRES = ['1.ª banda', '2.ª banda', 'Multiplicador', 'Tolerancia'];
@@ -21,7 +21,7 @@ const INICIAL: Bandas = { b1: 'Verde', b2: 'Naranja', mult: 'Verde', tol: 'Rojo'
 export function Colores() {
   const [b, setB] = useGuardado<Bandas>('bandas', INICIAL);
   const [sel, setSel] = useGuardado('bandaSel', 0);
-  const { pf, tolerancia } = valorDeBandas(b);
+  const { ohm, tolerancia } = valorDeBandas(b);
   const actual = b[CLAVES[sel]];
 
   const elegir = (id: ColorId | null) => {
@@ -41,7 +41,7 @@ export function Colores() {
 
   return (
     <div className="pag">
-      <CapBandas bandas={[b.b1, b.b2, b.mult, b.tol]} sel={sel} onBanda={(i) => { toque(); setSel(i); }} />
+      <ResBandas bandas={[b.b1, b.b2, b.mult, b.tol]} sel={sel} onBanda={(i) => { toque(); setSel(i); }} />
 
       <div className="bandas-sel" role="tablist" aria-label="Banda a cambiar">
         {NOMBRES.map((n, i) => {
@@ -96,7 +96,7 @@ export function Colores() {
         )}
       </div>
 
-      <Resultado pf={pf} extra={[{ k: 'Tolerancia', v: tolerancia }]} />
+      <Resultado sistema="res" valor={ohm} extra={[{ k: 'Tolerancia', v: tolerancia }]} />
     </div>
   );
 }

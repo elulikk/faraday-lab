@@ -3,14 +3,16 @@ import { Logo } from './components/Dibujos';
 import { Codigo } from './views/Codigo';
 import { Colores } from './views/Colores';
 import { Valor } from './views/Valor';
+import { Acerca } from './views/Acerca';
 
 const TABS = ['codigo', 'colores', 'valor'] as const;
+const RUTAS = [...TABS, 'acerca'] as const;
 type Tab = (typeof TABS)[number];
 
 const INFO: Record<Tab, { t: string; sub: string; ico: JSX.Element }> = {
   codigo: {
-    t: 'Código',
-    sub: 'Código impreso → valor',
+    t: 'Capacitor',
+    sub: 'código → valor',
     ico: (
       <svg viewBox="0 0 24 24" aria-hidden="true">
         <ellipse cx="12" cy="10" rx="8" ry="6.5" fill="none" stroke="currentColor" strokeWidth="2" />
@@ -20,8 +22,8 @@ const INFO: Record<Tab, { t: string; sub: string; ico: JSX.Element }> = {
     ),
   },
   colores: {
-    t: 'Colores',
-    sub: 'Bandas de color → valor',
+    t: 'Resistencia',
+    sub: 'colores → Ω',
     ico: (
       <svg viewBox="0 0 24 24" aria-hidden="true">
         <rect x="2.5" y="4" width="19" height="12" rx="4" fill="none" stroke="currentColor" strokeWidth="2" />
@@ -31,8 +33,8 @@ const INFO: Record<Tab, { t: string; sub: string; ico: JSX.Element }> = {
     ),
   },
   valor: {
-    t: 'A colores',
-    sub: 'Valor → bandas de color',
+    t: 'Ω → colores',
+    sub: 'Ω → colores',
     ico: (
       <svg viewBox="0 0 24 24" aria-hidden="true">
         <path d="M4 7h7M7.5 3.5v7M4 18h7M14 5l6 14M20 5l-6 14" stroke="currentColor" strokeWidth="2" strokeLinecap="round" fill="none" />
@@ -42,21 +44,35 @@ const INFO: Record<Tab, { t: string; sub: string; ico: JSX.Element }> = {
 };
 
 export function App() {
-  const [tab, ir] = useHash(TABS, 'codigo');
+  const [ruta, ir] = useHash(RUTAS, 'codigo');
+  const tab = ruta === 'acerca' ? null : ruta;
   return (
     <div className="app">
       <header className="top">
         <span className="marca">
           <Logo />
-          <span className="marca-n">FARADIO</span>
+          <span className="marca-n">FARADAY LAB</span>
         </span>
-        <span className="top-sub">{INFO[tab].sub}</span>
+        <span className="top-sub">{tab ? INFO[tab].sub : 'Acerca de'}</span>
+        <button
+          type="button"
+          className={'info-b' + (ruta === 'acerca' ? ' on' : '')}
+          aria-label="Acerca de y novedades"
+          onClick={() => { toque(); ruta === 'acerca' ? history.back() : ir('acerca'); }}
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" strokeWidth="2" />
+            <path d="M12 11v6" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />
+            <circle cx="12" cy="7.5" r="1.4" fill="currentColor" />
+          </svg>
+        </button>
       </header>
 
-      <main key={tab}>
+      <main key={ruta}>
         {tab === 'codigo' && <Codigo />}
         {tab === 'colores' && <Colores />}
         {tab === 'valor' && <Valor />}
+        {ruta === 'acerca' && <Acerca />}
       </main>
 
       <nav className="nav" aria-label="Calculadoras">

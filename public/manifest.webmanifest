@@ -1,6 +1,6 @@
 {
-  "name": "FARADIO · Capacitores",
-  "short_name": "FARADIO",
+  "name": "Faraday Lab",
+  "short_name": "Faraday Lab",
   "start_url": "./",
   "display": "standalone",
   "orientation": "portrait",

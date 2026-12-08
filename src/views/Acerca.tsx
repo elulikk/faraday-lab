@@ -1,0 +1,53 @@
+import { NOVEDADES, VERSION } from '../novedades';
+import { Logo } from '../components/Dibujos';
+
+export function Acerca() {
+  return (
+    <div className="pag acerca">
+      <section className="ac-cab">
+        <Logo alto={56} />
+        <h1>FARADAY LAB</h1>
+        <p className="ac-ver">Versión {VERSION}</p>
+        <p className="ac-desc">
+          Calculadora de capacitores y resistencias para el taller: código impreso, bandas de color y valor a colores.
+          Basada en la planilla CAPACITORES.xlsm.
+        </p>
+      </section>
+
+      <section>
+        <span className="etq">Novedades</span>
+        <div className="cambios">
+          {NOVEDADES.map((n) => (
+            <article key={n.v} className="cambio">
+              <header>
+                <b>v{n.v}</b>
+                <span>{n.fecha}</span>
+              </header>
+              <ul>
+                {n.cambios.map((c) => (
+                  <li key={c}>{c}</li>
+                ))}
+              </ul>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      <section>
+        <span className="etq">Cómo usarla</span>
+        <ul className="tips">
+          <li>Tocá un resultado para copiarlo.</li>
+          <li>En Resistencia, tocá una banda del dibujo para cambiarla; al elegir un color pasa sola a la siguiente.</li>
+          <li>Mantené apretado + o − para que repita.</li>
+          <li>Desde el menú del navegador: <b>Agregar a pantalla de inicio</b> para usarla como app.</li>
+        </ul>
+      </section>
+
+      <a className="ac-estudio" href="https://elulikk.github.io/tiniebla/" target="_blank" rel="noopener">
+        <span className="etq">Hecho por</span>
+        <img src="./tiniebla.svg" alt="Tiniebla Studio" width="220" height="70" />
+        <span className="ac-lugar">San Martín de los Andes, Argentina</span>
+      </a>
+    </div>
+  );
+}

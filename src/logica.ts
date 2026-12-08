@@ -4,24 +4,26 @@ import { TENSIONES, TOLERANCIAS, COLORES, color, colorDeDigito, type ColorId } f
 const fmt = (n: number, dec: number) =>
   new Intl.NumberFormat('es-AR', { maximumFractionDigits: dec }).format(n);
 
+export type Sistema = 'cap' | 'res';
+/** Unidades de cada sistema: capacitores en pF/nF/µF, resistencias en Ω/kΩ/MΩ. */
+export const UNIDADES: Record<Sistema, [string, string, string]> = {
+  cap: ['pF', 'nF', 'µF'],
+  res: ['Ω', 'kΩ', 'MΩ'],
+};
+
 export interface Unidades {
-  pF: string;
-  nF: string;
-  uF: string;
-  /** Unidad más cómoda para leer el valor. */
-  mejor: 'pF' | 'nF' | 'uF';
+  /** El valor en la unidad base, ×10⁻³ y ×10⁻⁶. */
+  v: [string, string, string];
+  /** Índice de la unidad más cómoda para leer el valor. */
+  mejor: 0 | 1 | 2;
 }
 
-export function enUnidades(pf: number): Unidades {
+export function enUnidades(base: number): Unidades {
   return {
-    pF: fmt(pf, 2),
-    nF: fmt(pf / 1e3, 3),
-    uF: fmt(pf / 1e6, 6),
-    mejor: pf < 1e3 ? 'pF' : pf < 1e6 ? 'nF' : 'uF',
+    v: [fmt(base, 2), fmt(base / 1e3, 3), fmt(base / 1e6, 6)],
+    mejor: base < 1e3 ? 0 : base < 1e6 ? 1 : 2,
   };
 }
-
-export const SIMBOLO = { pF: 'pF', nF: 'nF', uF: 'µF' } as const;
 
 /* ---------- código impreso → valor (Calculadora!B5..B12) ---------- */
 export type ModoTension = 'auto' | 'si' | 'no';
@@ -89,7 +91,7 @@ export function leerCodigo(entrada: string, modo: ModoTension): LecturaCodigo {
   return r;
 }
 
-/* ---------- colores → valor (Calculadora!H5..H20) ---------- */
+/* ---------- resistencia: colores → Ω (Calculadora!H5..H20) ---------- */
 export interface Bandas {
   b1: ColorId;
   b2: ColorId;
@@ -98,16 +100,17 @@ export interface Bandas {
 }
 
 export function valorDeBandas(b: Bandas) {
+  // en Ω
   const d1 = color(b.b1).digito ?? 0;
   const d2 = color(b.b2).digito ?? 0;
-  const pf = (d1 * 10 + d2) * color(b.mult).multiplo; // =(N5*10+N7)*N9
+  const ohm = (d1 * 10 + d2) * color(b.mult).multiplo; // =(N5*10+N7)*N9
   const tolerancia = b.tol ? color(b.tol).tolerancia : null;
-  return { pf: Math.round(pf * 100) / 100, tolerancia };
+  return { ohm: Math.round(ohm * 100) / 100, tolerancia };
 }
 
-/* ---------- valor → colores (Calculadora!R5..R19) ---------- */
-export function bandasDeValor(pf: number) {
-  const v = Math.max(0, Math.floor(pf));
+/* ---------- resistencia: Ω → colores (Calculadora!R5..R19) ---------- */
+export function bandasDeValor(ohm: number) {
+  const v = Math.max(0, Math.floor(ohm));
   let d1 = 0;
   let d2 = 0;
   let exp = 0;
@@ -127,6 +130,5 @@ export function bandasDeValor(pf: number) {
     mult: multCol.id,
     exacto,
     redondeado: (d1 * 10 + d2) * 10 ** exp,
-    codigo: v >= 10 ? `${d1}${d2}${exp}` : String(v),
   };
 }
