@@ -8,6 +8,8 @@ App: https://elulikk.github.io/faraday-lab/
 - **Resistencia**: bandas de color (1.ª, 2.ª, multiplicador, tolerancia) → Ω / kΩ / MΩ.
 - **Ω → colores**: valor → bandas de color, con botones ±1, 10, 100, 1k, 1M (mantener apretado repite).
 
+En la PC usa barra lateral y dos columnas; en el celu, barra de pestañas abajo. La primera vez arranca un tutorial guiado (`src/components/Tutorial.tsx`); el botón ? lo repite para cada pantalla.
+
 Recuerda lo último que cargaste, guarda los códigos recientes, tocar un resultado lo copia, y el botón atrás del celu vuelve a la pestaña anterior. El botón (i) abre Acerca de con las novedades (`src/novedades.ts`).
 
 ## Actualizaciones (estilo ERIK)

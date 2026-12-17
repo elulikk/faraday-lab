@@ -3,6 +3,7 @@ import { color } from '../datos';
 import { bandasDeValor, enUnidades, UNIDADES } from '../logica';
 import { useGuardado, useRepetir, toque } from '../util';
 import { ResBandas } from '../components/Dibujos';
+import { Resultado } from '../components/Resultado';
 
 const FACTOR = [1, 1e3, 1e6]; // Ω, kΩ, MΩ
 const SIM = UNIDADES.res;
@@ -40,8 +41,14 @@ export function Valor() {
   const u = enUnidades(r.redondeado);
 
   return (
-    <div className="pag">
-      <ResBandas bandas={[r.b1, r.b2, r.mult, null]} />
+    <div className="pag dos">
+      <div className="col">
+      <div className="lienzo" data-tut="res-dibujo">
+        <ResBandas
+          bandas={[r.b1, r.b2, r.mult, null]}
+          etiquetas={[String(color(r.b1).digito), String(color(r.b2).digito), `×${fmtMult(color(r.mult).multiplo)}`, null]}
+        />
+      </div>
 
       <div className="bandas-res">
         {[r.b1, r.b2, r.mult].map((id, i) => {
@@ -55,7 +62,10 @@ export function Valor() {
         })}
       </div>
 
-      <label className="campo">
+      </div>
+
+      <div className="col col-res">
+      <label className="campo" data-tut="val-in">
         <span className="etq">Valor</span>
         <div className="campo-fila">
           <input
@@ -79,7 +89,7 @@ export function Valor() {
         </div>
       </label>
 
-      <div className="pasos">
+      <div className="pasos" data-tut="pasos">
         <span className="etq">Sumar / restar ohm · mantené apretado</span>
         <div className="pasos-grid">
           {PASOS.map((p) => (
@@ -94,16 +104,8 @@ export function Valor() {
         </p>
       )}
 
-      <section className="res">
-        <div className="res-uni">
-          {[0, 1, 2].map((k) => (
-            <div key={k} className={'res-fila' + (u.mejor === k ? ' on' : '')}>
-              <span className="res-num">{u.v[k]}</span>
-              <span className="res-u">{SIM[k]}</span>
-            </div>
-          ))}
-        </div>
-      </section>
+      <Resultado sistema="res" valor={r.redondeado} />
+      </div>
     </div>
   );
 }
@@ -130,4 +132,11 @@ function useLatest<T>(v: T) {
   const r = useRef(v);
   r.current = v;
   return r;
+}
+
+function fmtMult(m: number) {
+  if (m >= 1e9) return '1G';
+  if (m >= 1e6) return `${m / 1e6}M`;
+  if (m >= 1e3) return `${m / 1e3}k`;
+  return m.toLocaleString('es-AR');
 }

@@ -2,7 +2,7 @@ import { NOVEDADES, VERSION } from '../novedades';
 import { Logo } from '../components/Dibujos';
 import type { useActualizador } from '../actualizador';
 
-export function Acerca({ act }: { act: ReturnType<typeof useActualizador> }) {
+export function Acerca({ act, verTut }: { act: ReturnType<typeof useActualizador>; verTut: () => void }) {
   const e = act.estado;
   const txt =
     e.fase === 'buscando' ? 'Buscando…'
@@ -12,6 +12,8 @@ export function Acerca({ act }: { act: ReturnType<typeof useActualizador> }) {
     : 'Se busca sola al abrir y cada 3 horas.';
   return (
     <div className="pag acerca">
+      <div className="ac-grid">
+      <div className="col">
       <section className="ac-cab">
         <Logo alto={56} />
         <h1>FARADAY LAB</h1>
@@ -28,6 +30,20 @@ export function Acerca({ act }: { act: ReturnType<typeof useActualizador> }) {
         </p>
       </section>
 
+      <section>
+        <span className="etq">Cómo usarla</span>
+        <button type="button" className="btn pri ac-tut" onClick={verTut}>Ver el tutorial de nuevo</button>
+        <ul className="tips">
+          <li>Tocá un resultado para copiarlo.</li>
+          <li>En Resistencia, tocá una banda del dibujo para cambiarla; al elegir un color pasa sola a la siguiente.</li>
+          <li>Mantené apretado + o − para que repita.</li>
+          <li>El botón <b>?</b> de arriba explica la pantalla en la que estés.</li>
+          <li>Desde el menú del navegador: <b>Agregar a pantalla de inicio</b> (celu) o <b>Instalar</b> (PC) para usarla como app.</li>
+        </ul>
+      </section>
+      </div>
+
+      <div className="col">
       <section>
         <span className="etq">Novedades</span>
         <div className="cambios">
@@ -47,15 +63,9 @@ export function Acerca({ act }: { act: ReturnType<typeof useActualizador> }) {
         </div>
       </section>
 
-      <section>
-        <span className="etq">Cómo usarla</span>
-        <ul className="tips">
-          <li>Tocá un resultado para copiarlo.</li>
-          <li>En Resistencia, tocá una banda del dibujo para cambiarla; al elegir un color pasa sola a la siguiente.</li>
-          <li>Mantené apretado + o − para que repita.</li>
-          <li>Desde el menú del navegador: <b>Agregar a pantalla de inicio</b> para usarla como app.</li>
-        </ul>
-      </section>
+
+      </div>
+      </div>
 
       <a className="ac-estudio" href="https://elulikk.github.io/tiniebla/" target="_blank" rel="noopener">
         <span className="etq">Hecho por</span>

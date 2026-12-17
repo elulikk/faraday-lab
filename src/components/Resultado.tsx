@@ -32,7 +32,8 @@ export function Resultado({
   };
 
   return (
-    <section className="res" aria-live="polite">
+    <section className="res" aria-live="polite" data-tut="res">
+      <span className="etq">Resultado {u && <small>· tocá para copiar</small>}</span>
       <div className="res-uni">
         {[0, 1, 2].map((i) => (
           <button

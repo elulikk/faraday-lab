@@ -1,4 +1,5 @@
 import { color, type ColorId } from '../datos';
+import type { Parte } from '../logica';
 
 export function Logo({ alto = 26 }: { alto?: number }) {
   return (
@@ -10,96 +11,185 @@ export function Logo({ alto = 26 }: { alto?: number }) {
   );
 }
 
+/** Color de cada parte del código (el mismo en el dibujo y en las tarjetas). */
+export function colorParte(p: Pick<Parte, 'que' | 'ok'>) {
+  if (!p.ok) return 'var(--mal)';
+  switch (p.que) {
+    case 'Tensión': return 'var(--p-ten)';
+    case 'Cifras': return 'var(--p-cif)';
+    case 'Multiplicador': return 'var(--p-mul)';
+    case 'Tolerancia': return 'var(--p-tol)';
+    default: return 'var(--mal)';
+  }
+}
+
+/* Cuerpo de la resistencia: dos bulbos en las puntas y la parte del medio más finita. */
+const CUERPO =
+  'M70 30C51 30 40 42 40 63C40 84 51 96 70 96C84 96 88 88 101 88L219 88C232 88 236 96 250 96C269 96 280 84 280 63C280 42 269 30 250 30C236 30 232 38 219 38L101 38C88 38 84 30 70 30Z';
+const X = [62, 108, 146, 236];
+const W = 20;
+
 /**
  * Resistencia axial con bandas de color.
- * `sel` resalta la banda elegida; `onBanda` permite tocar cada banda.
+ * `sel` resalta la banda elegida; `onBanda` permite tocar cada banda; `etiquetas` se escriben debajo.
  */
 export function ResBandas({
   bandas,
   sel,
   onBanda,
+  etiquetas,
 }: {
   bandas: (ColorId | null)[];
   sel?: number;
   onBanda?: (i: number) => void;
+  etiquetas?: (string | null)[];
 }) {
-  const X = [74, 118, 162, 214];
-  const W = 30;
   return (
-    <svg className="cap" viewBox="0 0 300 122" role="img" aria-label="Resistencia con bandas de color">
+    <svg className="dib res-dib" viewBox="0 0 320 148" role="img" aria-label="Resistencia con bandas de color">
       <defs>
-        <linearGradient id="cuerpo" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#ecd9ad" />
-          <stop offset="0.45" stopColor="#cfb27a" />
-          <stop offset="1" stopColor="#9c7f4c" />
+        <linearGradient id="r-cuerpo" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#f1e2bd" />
+          <stop offset="0.35" stopColor="#d9bf88" />
+          <stop offset="1" stopColor="#8f7445" />
         </linearGradient>
-        <linearGradient id="brillo" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#fff" stopOpacity="0.32" />
-          <stop offset="0.4" stopColor="#fff" stopOpacity="0" />
-          <stop offset="1" stopColor="#000" stopOpacity="0.28" />
+        <linearGradient id="r-brillo" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#fff" stopOpacity="0.45" />
+          <stop offset="0.28" stopColor="#fff" stopOpacity="0.05" />
+          <stop offset="0.7" stopColor="#000" stopOpacity="0.05" />
+          <stop offset="1" stopColor="#000" stopOpacity="0.38" />
         </linearGradient>
-        <clipPath id="forma">
-          <rect x="44" y="14" width="212" height="92" rx="24" />
+        <linearGradient id="r-alambre" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#e3e7ec" />
+          <stop offset="1" stopColor="#7d838c" />
+        </linearGradient>
+        <radialGradient id="r-sombra">
+          <stop offset="0" stopColor="#000" stopOpacity="0.55" />
+          <stop offset="1" stopColor="#000" stopOpacity="0" />
+        </radialGradient>
+        <clipPath id="r-forma">
+          <path d={CUERPO} />
         </clipPath>
       </defs>
-      <path d="M4 60h44M252 60h44" stroke="#b7bcc4" strokeWidth="5" strokeLinecap="round" />
-      <rect x="44" y="14" width="212" height="92" rx="24" fill="url(#cuerpo)" />
-      <g clipPath="url(#forma)">
+      <ellipse cx="160" cy="108" rx="132" ry="8" fill="url(#r-sombra)" />
+      <rect x="2" y="60" width="44" height="6" rx="3" fill="url(#r-alambre)" />
+      <rect x="274" y="60" width="44" height="6" rx="3" fill="url(#r-alambre)" />
+      <path d={CUERPO} fill="url(#r-cuerpo)" />
+      <g clipPath="url(#r-forma)">
         {bandas.map((b, i) => {
           const c = b ? color(b) : null;
           return (
-            <g key={i} onClick={onBanda ? () => onBanda(i) : undefined} style={onBanda ? { cursor: 'pointer' } : undefined}>
-              <rect
-                x={X[i]}
-                y={10}
-                width={W}
-                height={100}
-                fill={c ? c.hex : 'transparent'}
-                stroke={c ? 'none' : '#7a6440'}
-                strokeDasharray={c ? undefined : '4 4'}
-              />
-              {/* zona táctil más ancha que la banda */}
-              {onBanda && <rect x={X[i] - 8} y={0} width={W + 16} height={120} fill="transparent" />}
-            </g>
+            <rect
+              key={i}
+              className="banda"
+              x={X[i]}
+              y={20}
+              width={W}
+              height={90}
+              fill={c ? c.hex : 'transparent'}
+              stroke={c ? 'none' : '#7a6440'}
+              strokeWidth="1.5"
+              strokeDasharray={c ? undefined : '4 4'}
+            />
           );
         })}
-        <rect x="44" y="14" width="212" height="92" fill="url(#brillo)" pointerEvents="none" />
+        <rect x="30" y="20" width="260" height="90" fill="url(#r-brillo)" pointerEvents="none" />
       </g>
+      <path d={CUERPO} fill="none" stroke="#000" strokeOpacity="0.25" strokeWidth="1" />
+
       {sel !== undefined && (
-        <path
-          d={`M${X[sel] + W / 2 - 9} 2 l9 9 l9 -9z`}
-          fill="var(--acc)"
-          className="cap-flecha"
-          style={{ transform: `translateX(0)` }}
-        />
+        <g className="res-flecha" style={{ transform: `translateX(${X[sel] + W / 2}px)` }}>
+          <path d="M-8 6 l8 9 l8 -9z" fill="var(--acc)" />
+          <rect x={-W / 2 - 4} y="24" width={W + 8} height="78" rx="5" fill="none" stroke="var(--acc)" strokeWidth="2.5" />
+        </g>
       )}
+
+      {etiquetas &&
+        etiquetas.map((t, i) =>
+          t ? (
+            <text key={i} x={X[i] + W / 2} y="134" textAnchor="middle" className={'res-etq' + (sel === i ? ' on' : '')}>
+              {t}
+            </text>
+          ) : null,
+        )}
+
+      {onBanda &&
+        X.map((x, i) => (
+          <rect
+            key={i}
+            x={x - 12}
+            y={0}
+            width={W + 24}
+            height={148}
+            fill="transparent"
+            style={{ cursor: 'pointer' }}
+            onClick={() => onBanda(i)}
+          >
+            <title>Cambiar banda {i + 1}</title>
+          </rect>
+        ))}
     </svg>
   );
 }
 
-/** Capacitor cerámico de disco con el código impreso. */
-export function CapDisco({ texto, sub }: { texto: string; sub?: string }) {
+/**
+ * Capacitor cerámico de disco con el código impreso.
+ * Cada parte del código se subraya con su color (tensión, cifras, multiplicador, tolerancia).
+ */
+export function CapDisco({ texto, partes = [] }: { texto: string; partes?: Parte[] }) {
   const t = texto || '···';
-  const fs = t.length > 6 ? 22 : t.length > 4 ? 26 : 32;
+  const n = t.length;
+  const fs = n > 6 ? 23 : n > 4 ? 28 : 34;
+  const cw = fs * 0.68;
+  const x0 = 150 - (n * cw) / 2;
+  const yb = 72;
+
+  let pos = 0;
+  const marcas = texto
+    ? partes.map((p) => {
+        const m = { x: x0 + pos * cw + 2, w: p.texto.length * cw - 4, c: colorParte(p) };
+        pos += p.texto.length;
+        return m;
+      })
+    : [];
+
   return (
-    <svg className="cap disco" viewBox="0 0 300 150" role="img" aria-label={`Capacitor cerámico con el código ${texto}`}>
+    <svg className="dib disco" viewBox="0 0 300 176" role="img" aria-label={`Capacitor cerámico con el código ${texto}`}>
       <defs>
-        <radialGradient id="disco" cx="0.4" cy="0.35" r="0.75">
-          <stop offset="0" stopColor="#f2b45a" />
-          <stop offset="0.6" stopColor="#d58a2c" />
-          <stop offset="1" stopColor="#a5611a" />
+        <radialGradient id="d-cuerpo" cx="0.38" cy="0.3" r="0.8">
+          <stop offset="0" stopColor="#f7c06b" />
+          <stop offset="0.55" stopColor="#d9892b" />
+          <stop offset="1" stopColor="#9a5414" />
+        </radialGradient>
+        <radialGradient id="d-brillo" cx="0.5" cy="0.5" r="0.5">
+          <stop offset="0" stopColor="#fff" stopOpacity="0.55" />
+          <stop offset="1" stopColor="#fff" stopOpacity="0" />
+        </radialGradient>
+        <linearGradient id="d-alambre" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stopColor="#7d838c" />
+          <stop offset="0.5" stopColor="#e3e7ec" />
+          <stop offset="1" stopColor="#7d838c" />
+        </linearGradient>
+        <radialGradient id="d-sombra">
+          <stop offset="0" stopColor="#000" stopOpacity="0.5" />
+          <stop offset="1" stopColor="#000" stopOpacity="0" />
         </radialGradient>
       </defs>
-      <path d="M130 112v36M170 112v36" stroke="#b7bcc4" strokeWidth="4" strokeLinecap="round" />
-      <ellipse cx="150" cy="62" rx="72" ry="56" fill="url(#disco)" />
-      <text x="150" y={sub ? 62 : 72} textAnchor="middle" className="disco-txt" fontSize={fs}>
-        {t}
-      </text>
-      {sub && (
-        <text x="150" y="88" textAnchor="middle" className="disco-sub" fontSize="15">
-          {sub}
+      <ellipse cx="150" cy="168" rx="70" ry="6" fill="url(#d-sombra)" />
+      <path d="M131 112V132L121 142V170M169 112V132L179 142V170" stroke="#9aa0a8" strokeWidth="4.5" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+      {/* gota de resina donde entran las patas */}
+      <path d="M122 108C126 124 136 126 150 126C164 126 174 124 178 108Z" fill="#b8681c" />
+      <ellipse cx="150" cy="64" rx="80" ry="60" fill="url(#d-cuerpo)" />
+      <ellipse cx="150" cy="64" rx="80" ry="60" fill="none" stroke="#7a3f0c" strokeWidth="2" strokeOpacity="0.6" />
+      <ellipse cx="118" cy="30" rx="30" ry="12" fill="url(#d-brillo)" transform="rotate(-18 118 30)" />
+
+      {marcas.map((m, i) => (
+        <rect key={i} x={m.x} y={yb + 8} width={Math.max(4, m.w)} height="6" rx="3" fill={m.c} stroke="#3b1f06" strokeWidth="1" />
+      ))}
+      {t.split('').map((ch, i) => (
+        <text key={i} x={x0 + i * cw + cw / 2} y={yb} textAnchor="middle" className="disco-txt" fontSize={fs}>
+          {ch}
         </text>
-      )}
+      ))}
     </svg>
   );
 }

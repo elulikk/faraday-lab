@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { leerCodigo, type ModoTension } from '../logica';
 import { useGuardado, toque } from '../util';
-import { CapDisco } from '../components/Dibujos';
+import { CapDisco, colorParte } from '../components/Dibujos';
 import { Resultado } from '../components/Resultado';
 import { TENSIONES, TOLERANCIAS } from '../datos';
 
@@ -28,10 +28,13 @@ export function Codigo() {
   };
 
   return (
-    <div className="pag">
-      <CapDisco texto={cod.toUpperCase()} />
+    <div className="pag dos">
+      <div className="col">
+      <div className="lienzo">
+        <CapDisco texto={r.partes.map((p) => p.texto).join('') || cod.toUpperCase()} partes={r.partes} />
+      </div>
 
-      <label className="campo">
+      <label className="campo" data-tut="cod-in">
         <span className="etq">Código impreso</span>
         <div className="campo-fila">
           <input
@@ -57,7 +60,7 @@ export function Codigo() {
       </label>
 
       <div className="fila-ent">
-        <span className="etq">Prefijo de tensión</span>
+        <span className="etq">Prefijo de tensión <small>(1H, 2A, GY…)</small></span>
         <div className="seg" role="radiogroup" aria-label="Prefijo de tensión">
           {(['auto', 'si', 'no'] as const).map((m) => (
             <button
@@ -75,9 +78,9 @@ export function Codigo() {
       </div>
 
       {r.partes.length > 0 && (
-        <div className="partes">
+        <div className="partes" data-tut="partes">
           {r.partes.map((p, i) => (
-            <div key={i} className={'parte' + (p.ok ? '' : ' mal')}>
+            <div key={i} className={'parte' + (p.ok ? '' : ' mal')} style={{ '--pc': colorParte(p) } as React.CSSProperties}>
               <span className="parte-txt">{p.texto}</span>
               <span className="parte-que">{p.que}</span>
               <span className="parte-val">{p.valor}</span>
@@ -86,6 +89,9 @@ export function Codigo() {
         </div>
       )}
       {r.error && cod && <p className="aviso">{r.error}</p>}
+      </div>
+
+      <div className="col col-res">
 
       <Resultado
         sistema="cap"
@@ -96,7 +102,7 @@ export function Codigo() {
         ]}
       />
 
-      <div id="cod-ayuda">
+      <div id="cod-ayuda" data-tut="recientes">
         <span className="etq">{hist.length ? 'Recientes' : 'Ejemplos'}</span>
         <div className="chips">
           {(hist.length ? hist : EJEMPLOS).map((c) => (
@@ -137,6 +143,7 @@ export function Codigo() {
           </table>
         </div>
       </details>
+      </div>
     </div>
   );
 }

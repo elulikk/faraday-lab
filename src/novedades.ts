@@ -7,6 +7,17 @@ export interface Version {
 
 export const NOVEDADES: Version[] = [
   {
+    v: '1.2.0',
+    fecha: '17/12/2026',
+    cambios: [
+      'Diseño nuevo: en la PC usa barra lateral y dos columnas (dibujo y datos a la izquierda, resultado a la derecha); en el celu sigue todo a mano del pulgar.',
+      'Tutorial guiado la primera vez que la abrís; el botón ? de arriba lo repite para la pantalla en la que estés.',
+      'Dibujos nuevos: resistencia con forma real y el valor de cada banda escrito abajo; capacitor con sombra y cada parte del código subrayada con su color.',
+      'Resultado más claro: la unidad más cómoda va bien grande y las otras dos debajo; tocá cualquiera para copiarla.',
+      'Resistencia: ayuda «¿Cómo se leen los colores?».',
+    ],
+  },
+  {
     v: '1.1.0',
     fecha: '07/12/2026',
     cambios: [

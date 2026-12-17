@@ -39,9 +39,24 @@ export function Colores() {
     return `${c.nombre} · ${c.tolerancia}`;
   };
 
+  const corta = (i: number) => {
+    const id = b[CLAVES[i]];
+    if (!id) return '—';
+    const c = color(id);
+    return i < 2 ? String(c.digito) : i === 2 ? `×${fmtMult(c.multiplo)}` : c.tolerancia;
+  };
+
   return (
-    <div className="pag">
-      <ResBandas bandas={[b.b1, b.b2, b.mult, b.tol]} sel={sel} onBanda={(i) => { toque(); setSel(i); }} />
+    <div className="pag dos">
+      <div className="col">
+      <div className="lienzo" data-tut="res-dibujo">
+        <ResBandas
+          bandas={[b.b1, b.b2, b.mult, b.tol]}
+          sel={sel}
+          onBanda={(i) => { toque(); setSel(i); }}
+          etiquetas={[0, 1, 2, 3].map(corta)}
+        />
+      </div>
 
       <div className="bandas-sel" role="tablist" aria-label="Banda a cambiar">
         {NOMBRES.map((n, i) => {
@@ -63,7 +78,8 @@ export function Colores() {
         })}
       </div>
 
-      <div className="paleta" role="radiogroup" aria-label={`Color de ${NOMBRES[sel]}`}>
+      <span className="etq paleta-etq">Color de la {NOMBRES[sel].toLowerCase()}</span>
+      <div className="paleta" data-tut="paleta" role="radiogroup" aria-label={`Color de ${NOMBRES[sel]}`}>
         {OPCIONES[sel].map((id) => {
           const c = color(id);
           const det = sel < 2 ? String(c.digito) : sel === 2 ? `×${fmtMult(c.multiplo)}` : c.tolerancia;
@@ -96,7 +112,18 @@ export function Colores() {
         )}
       </div>
 
-      <Resultado sistema="res" valor={ohm} extra={[{ k: 'Tolerancia', v: tolerancia }]} />
+      </div>
+
+      <div className="col col-res">
+        <Resultado sistema="res" valor={ohm} extra={[{ k: 'Tolerancia', v: tolerancia }]} />
+        <details className="ayuda">
+          <summary>¿Cómo se leen los colores?</summary>
+          <p>
+            Poné la resistencia con la banda dorada o plateada a la derecha. Las <b>dos primeras bandas</b> son cifras, la
+            <b> tercera</b> dice cuántos ceros agregar y la <b>última</b> es la tolerancia. Ej.: marrón-negro-rojo = 10 × 100 = <b>1 kΩ</b>.
+          </p>
+        </details>
+      </div>
     </div>
   );
 }
