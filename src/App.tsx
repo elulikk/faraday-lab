@@ -4,13 +4,14 @@ import { Logo } from './components/Dibujos';
 import { Codigo } from './views/Codigo';
 import { Colores } from './views/Colores';
 import { Valor } from './views/Valor';
+import { Taller } from './views/Taller';
 import { Acerca } from './views/Acerca';
 import { useActualizador } from './actualizador';
 import { AvisoActualizar } from './components/AvisoActualizar';
 import { Tutorial, type PasoTut } from './components/Tutorial';
 import { VERSION } from './novedades';
 
-const TABS = ['codigo', 'colores', 'valor'] as const;
+const TABS = ['codigo', 'colores', 'valor', 'taller'] as const;
 const RUTAS = [...TABS, 'acerca'] as const;
 type Tab = (typeof TABS)[number];
 
@@ -46,6 +47,15 @@ const INFO: Record<Tab, { t: string; sub: string; ico: JSX.Element }> = {
       </svg>
     ),
   },
+  taller: {
+    t: 'Taller',
+    sub: 'SMD, Ohm, serie/paralelo',
+    ico: (
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M20.5 7.2a5 5 0 0 1-6.7 5.8L7 19.8a2 2 0 0 1-2.8-2.8L11 10.200A5 5 0 0 1 16.8 3.5L14 6.300l.6 3.100 3.100.6z" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" />
+      </svg>
+    ),
+  },
 };
 
 const TUT: Record<Tab, PasoTut[]> = {
@@ -67,6 +77,9 @@ const TUT: Record<Tab, PasoTut[]> = {
     { en: 'res-dibujo', titulo: 'Los colores', texto: 'Estas son las bandas que tenés que buscar en la resistencia.' },
     { en: 'series', titulo: 'Lo que se consigue', texto: 'El valor de fábrica más cercano en cada serie y cuánto se aparta del que pediste.' },
   ],
+  taller: [
+    { en: 'herr', titulo: 'Herramientas', texto: 'Código SMD: lee las resistencias de superficie. Ley de Ohm: escribí dos datos y salen los otros. Serie / paralelo: el valor total de varias juntas.' },
+  ],
 };
 
 const BIENVENIDA: PasoTut = {
@@ -74,7 +87,7 @@ const BIENVENIDA: PasoTut = {
   texto: 'Te ayuda a leer capacitores y resistencias en el taller. Te muestro cómo se usa en menos de un minuto.',
 };
 const FINAL: PasoTut[] = [
-  { en: 'nav', titulo: 'Tres calculadoras', texto: 'Capacitor, Resistencia y Ω → colores. Cambiá de una a otra desde acá.' },
+  { en: 'nav', titulo: 'Todo a mano', texto: 'Capacitor, Resistencia, Ω → colores y Taller. Cambiá de una a otra desde acá.' },
   { en: 'ayuda-b', titulo: '¿Te perdiste?', texto: 'Este botón repite la explicación de la pantalla en la que estés. ¡Listo, a medir!' },
 ];
 
@@ -155,6 +168,7 @@ export function App() {
         {tab === 'codigo' && <Codigo />}
         {tab === 'colores' && <Colores />}
         {tab === 'valor' && <Valor />}
+        {tab === 'taller' && <Taller />}
         {ruta === 'acerca' && <Acerca act={act} verTut={() => { ir('codigo'); setTut([BIENVENIDA, ...TUT.codigo, ...FINAL]); }} />}
       </main>
 

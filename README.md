@@ -5,8 +5,9 @@ Calculadora de capacitores y resistencias para el navegador, pensada para el cel
 App: https://elulikk.github.io/faraday-lab/
 
 - **Capacitor**: código impreso (ej. `104K`, `2A473J`, `GY112J`) → valor en pF / nF / µF, tensión máxima y tolerancia. El prefijo de tensión se detecta solo (o se fuerza con Sí/No, como la casilla del Excel).
-- **Resistencia**: bandas de color (1.ª, 2.ª, multiplicador, tolerancia) → Ω / kΩ / MΩ.
-- **Ω → colores**: valor → bandas de color, con botones ±1, 10, 100, 1k, 1M (mantener apretado repite).
+- **Resistencia**: 4 o 5 bandas de color → Ω / kΩ / MΩ, tolerancia y entre qué valores tiene que medir.
+- **Ω → colores**: valor → bandas de color, con botones ±1, 10, 100, 1k, 1M (mantener apretado repite) y el valor comercial más cercano (E12, E24, E96).
+- **Taller**: código de resistencias SMD (3 y 4 cifras, R, EIA-96), ley de Ohm y serie/paralelo.
 
 En la PC usa barra lateral y dos columnas; en el celu, barra de pestañas abajo. La primera vez arranca un tutorial guiado (`src/components/Tutorial.tsx`); el botón ? lo repite para cada pantalla.
 
@@ -29,7 +30,7 @@ npm run build    # genera dist/
 npm run publicar # sube dist/ a la rama gh-pages (GitHub Pages)
 ```
 
-Las tablas (tensiones, tolerancias, colores) están en `src/datos.ts`; las fórmulas en `src/logica.ts`.
+Las tablas (tensiones, tolerancias, colores) están en `src/datos.ts`; las fórmulas en `src/logica.ts` y `src/taller.ts`.
 
 ---
 

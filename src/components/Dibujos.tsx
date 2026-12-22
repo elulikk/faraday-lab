@@ -198,3 +198,115 @@ export function CapDisco({ texto, partes = [] }: { texto: string; partes?: Parte
     </svg>
   );
 }
+
+/** Resistencia SMD vista de arriba, con el código impreso y cada parte subrayada con su color. */
+export function ChipSmd({ texto, partes }: { texto: string; partes: Parte[] }) {
+  const t = texto || '···';
+  const fs = t.length > 4 ? 38 : 46;
+  const cw = fs * 0.7;
+  const x0 = 150 - (t.length * cw) / 2;
+  let pos = 0;
+  return (
+    <svg className="dib disco" viewBox="0 0 300 150" role="img" aria-label={`Resistencia SMD con el código ${texto}`}>
+      <defs>
+        <linearGradient id="s-metal" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#f3f5f8" />
+          <stop offset="0.5" stopColor="#b4bac4" />
+          <stop offset="1" stopColor="#737a86" />
+        </linearGradient>
+        <linearGradient id="s-cuerpo" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#3a3f4a" />
+          <stop offset="0.12" stopColor="#23262e" />
+          <stop offset="1" stopColor="#121419" />
+        </linearGradient>
+        <radialGradient id="s-sombra">
+          <stop offset="0" stopColor="#000" stopOpacity="0.6" />
+          <stop offset="1" stopColor="#000" stopOpacity="0" />
+        </radialGradient>
+      </defs>
+      <ellipse cx="150" cy="134" rx="130" ry="10" fill="url(#s-sombra)" />
+      <rect x="34" y="20" width="232" height="110" rx="7" fill="url(#s-metal)" />
+      <rect x="66" y="18" width="168" height="114" rx="3" fill="url(#s-cuerpo)" stroke="#4a505d" strokeWidth="1" />
+      {texto &&
+        partes.map((p, i) => {
+          const x = x0 + pos * cw + 3;
+          pos += p.texto.length;
+          return <rect key={i} x={x} y="98" width={Math.max(4, p.texto.length * cw - 6)} height="6" rx="3" fill={colorParte(p)} />;
+        })}
+      {t.split('').map((ch, i) => (
+        <text key={i} x={x0 + i * cw + cw / 2} y="86" textAnchor="middle" className="smd-txt" fontSize={fs}>
+          {ch}
+        </text>
+      ))}
+    </svg>
+  );
+}
+
+/** Circuito fuente + resistencia con sus valores, para la ley de Ohm. */
+export function Circuito({ v, i, r, p }: Record<'v' | 'i' | 'r' | 'p', string>) {
+  return (
+    <svg className="dib esq" viewBox="0 0 320 176" role="img" aria-label={`Fuente de ${v}, corriente ${i}, resistencia ${r}, potencia ${p}`}>
+      <path className="esq-l" d="M70 70V32H250V58M250 122V150H70V98" />
+      <path className="esq-l" d="M50 78H90M60 90H80" strokeWidth="3.5" />
+      <path className="esq-flujo" d="M70 70V32H250V58M250 122V150H70V98" />
+      <rect className="esq-c" x="236" y="58" width="28" height="64" rx="4" />
+      <path d="M152 24l12 8l-12 8z" fill="var(--p-cif)" />
+      <text x="98" y="89" className="esq-v" fill="var(--p-ten)">{v}</text>
+      <text x="158" y="16" textAnchor="middle" className="esq-v" fill="var(--p-cif)">{i}</text>
+      <text x="226" y="87" textAnchor="end" className="esq-v" fill="var(--acc)">{r}</text>
+      <text x="226" y="107" textAnchor="end" className="esq-v" fill="var(--p-tol)">{p}</text>
+    </svg>
+  );
+}
+
+/** Esquema de componentes en serie o en paralelo, con el valor de cada uno. */
+export function Asociacion({ union, sistema, etiquetas }: { union: 'serie' | 'paralelo'; sistema: 'res' | 'cap'; etiquetas: string[] }) {
+  const n = etiquetas.length;
+  /** Componente horizontal centrado en (x, y), con cables hasta ±medio. */
+  const comp = (x: number, y: number, medio: number, t: string, k: number) => (
+    <g key={k}>
+      {sistema === 'res' ? (
+        <>
+          <path className="esq-l" d={`M${x - medio} ${y}H${x - 20}M${x + 20} ${y}H${x + medio}`} />
+          <rect className="esq-c" x={x - 20} y={y - 8} width="40" height="16" rx="3" />
+        </>
+      ) : (
+        <>
+          <path className="esq-l" d={`M${x - medio} ${y}H${x - 5}M${x + 5} ${y}H${x + medio}`} />
+          <path className="esq-c" d={`M${x - 5} ${y - 11}V${y + 11}M${x + 5} ${y - 11}V${y + 11}`} strokeWidth="3.5" />
+        </>
+      )}
+      <text x={union === 'serie' ? x : x + 32} y={union === 'serie' ? y - 18 : y - 5} textAnchor={union === 'serie' ? 'middle' : 'start'} className="esq-t">{t}</text>
+    </g>
+  );
+
+  if (union === 'serie') {
+    // Hasta 3 por renglón; el cable baja y sigue en el de abajo.
+    const filas = Math.ceil(n / 3);
+    const y = (f: number) => 40 + f * 62;
+    return (
+      <svg className="dib esq" viewBox={`0 0 320 ${filas * 62 + 6}`} role="img" aria-label={`${n} componentes en serie`}>
+        {etiquetas.map((t, i) => {
+          const f = Math.floor(i / 3);
+          const enFila = Math.min(3, n - f * 3);
+          const paso = 264 / enFila;
+          return comp(28 + paso * ((i % 3) + 0.5), y(f), paso / 2, t, i);
+        })}
+        {filas > 1 && <path className="esq-l" d={`M292 ${y(0)}H304V${y(0) + 20}H16V${y(1)}H28`} />}
+        <path className="esq-l" d={`M12 ${y(0)}H28M292 ${y(filas - 1)}H308`} />
+        <circle className="esq-p" cx="10" cy={y(0)} r="4" />
+        <circle className="esq-p" cx="310" cy={y(filas - 1)} r="4" />
+      </svg>
+    );
+  }
+  const y = (i: number) => 28 + i * 34;
+  const medio = (y(0) + y(n - 1)) / 2;
+  return (
+    <svg className="dib esq" viewBox={`0 0 320 ${n * 34 + 20}`} role="img" aria-label={`${n} componentes en paralelo`}>
+      {etiquetas.map((t, i) => comp(150, y(i), 90, t, i))}
+      <path className="esq-l" d={`M60 ${y(0)}V${y(n - 1)}M240 ${y(0)}V${y(n - 1)}M22 ${medio}H60M240 ${medio}H298`} />
+      <circle className="esq-p" cx="20" cy={medio} r="4" />
+      <circle className="esq-p" cx="300" cy={medio} r="4" />
+    </svg>
+  );
+}

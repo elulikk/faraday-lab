@@ -7,6 +7,16 @@ export interface Version {
 
 export const NOVEDADES: Version[] = [
   {
+    v: '1.4.0',
+    fecha: '22/12/2026',
+    cambios: [
+      'Pestaña nueva «Taller», con herramientas para el banco de trabajo.',
+      'Código SMD: 103, 1002, 4R7, R010 y EIA-96 (01C), con la tabla completa.',
+      'Ley de Ohm: escribí dos datos cualquiera (V, A, Ω, W) y salen los otros dos, con la potencia de resistencia recomendada.',
+      'Serie / paralelo de hasta 6 resistencias o capacitores, con el esquema dibujado.',
+    ],
+  },
+  {
     v: '1.3.0',
     fecha: '22/12/2026',
     cambios: [
