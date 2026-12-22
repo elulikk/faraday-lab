@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { leerCodigo, type ModoTension } from '../logica';
+import { leerCodigo, rango, type ModoTension } from '../logica';
 import { useGuardado, toque } from '../util';
 import { CapDisco, colorParte } from '../components/Dibujos';
 import { Resultado } from '../components/Resultado';
@@ -16,8 +16,8 @@ export function Codigo() {
 
   // Guarda en el historial los códigos válidos, un rato después de dejar de escribir.
   useEffect(() => {
-    if (r.pf === null) return;
     const c = cod.toUpperCase().trim();
+    if (r.pf === null || c.length < 3) return;
     const t = setTimeout(() => setHist((h) => [c, ...h.filter((x) => x !== c)].slice(0, 8)), 1500);
     return () => clearTimeout(t);
   }, [cod, r.pf, setHist]);
@@ -41,7 +41,7 @@ export function Codigo() {
             ref={inp}
             className="cod-in"
             value={cod}
-            onChange={(e) => setCod(e.target.value.toUpperCase().slice(0, 8))}
+            onChange={(e) => setCod(e.target.value.toUpperCase().slice(0, 10))}
             placeholder="ej. 104K"
             autoCapitalize="characters"
             autoComplete="off"
@@ -97,8 +97,9 @@ export function Codigo() {
         sistema="cap"
         valor={r.pf}
         extra={[
-          { k: 'Tensión máx.', v: r.conTension ? (r.tension ? `${r.tension.toLocaleString('es-AR')} V` : 'desconocida') : 'sin prefijo' },
+          { k: 'Tensión máx.', v: r.tension ? `${r.tension.toLocaleString('es-AR')} V` : r.conTension ? 'desconocida' : 'no figura' },
           { k: 'Tolerancia', v: r.tolerancia },
+          ...(r.pf !== null && r.tolerancia ? [{ k: 'Midiendo tiene que dar', v: rango(r.pf, r.tolerancia, 'cap'), ancho: true }] : []),
         ]}
       />
 
@@ -123,6 +124,10 @@ export function Codigo() {
         <p>
           <b>[tensión]</b> <b>2 cifras</b> <b>multiplicador</b> <b>[tolerancia]</b>. El valor sale en picofaradios: cifras × 10
           <sup>multiplicador</sup>. Ej.: <b>104K</b> = 10 × 10⁴ pF = 100 nF, ±10%.
+        </p>
+        <p>
+          Otras formas de marcarlo: <b>4R7</b> = 4,7 pF, <b>4n7</b> = 4,7 nF, <b>.47</b> = 0,47 µF y <b>22</b> = 22 pF. Si la 3.ª cifra es
+          <b> 9</b> multiplica por 0,1 y si es <b>8</b> por 0,01 (<b>479</b> = 4,7 pF). La tensión también puede ir al final: <b>104K100</b>.
         </p>
         <div className="tablas">
           <table>

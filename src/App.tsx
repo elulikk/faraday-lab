@@ -56,14 +56,16 @@ const TUT: Record<Tab, PasoTut[]> = {
     { en: 'recientes', titulo: 'Atajos', texto: 'Acá quedan los últimos códigos que leíste. Tocalos para volver a verlos.' },
   ],
   colores: [
+    { en: 'num-bandas', titulo: '¿4 o 5 bandas?', texto: 'Contá las bandas y elegí. Las de 5 (cuerpo celeste) son de precisión y tienen una cifra más.' },
     { en: 'res-dibujo', titulo: 'Tocá una banda', texto: 'Elegí qué banda cambiar tocándola en el dibujo o en los botones de abajo.' },
-    { en: 'paleta', titulo: 'Elegí el color', texto: 'Al tocar un color pasa sola a la banda siguiente. Así cargás una resistencia en 4 toques.' },
+    { en: 'paleta', titulo: 'Elegí el color', texto: 'Al tocar un color pasa sola a la banda siguiente. Así cargás una resistencia en segundos.' },
     { en: 'res', titulo: 'El valor', texto: 'En Ω, kΩ y MΩ, con la tolerancia. Tocá un valor para copiarlo.' },
   ],
   valor: [
-    { en: 'val-in', titulo: 'Escribí el valor', texto: 'Poné el número y elegí la unidad: Ω, kΩ o MΩ. Ej.: 4,7 kΩ.' },
+    { en: 'val-in', titulo: 'Escribí el valor', texto: 'Poné el número y elegí la unidad: Ω, kΩ o MΩ. También entiende 4k7, 10k o 2M2.' },
     { en: 'pasos', titulo: 'Ajustá de a poco', texto: 'Con + y − sumás o restás. Mantené apretado para que vaya rápido.' },
     { en: 'res-dibujo', titulo: 'Los colores', texto: 'Estas son las bandas que tenés que buscar en la resistencia.' },
+    { en: 'series', titulo: 'Lo que se consigue', texto: 'El valor de fábrica más cercano en cada serie y cuánto se aparta del que pediste.' },
   ],
 };
 

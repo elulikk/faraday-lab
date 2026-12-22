@@ -13,7 +13,7 @@ export function Resultado({
 }: {
   valor: number | null;
   sistema: Sistema;
-  extra?: { k: string; v: string | null }[];
+  extra?: { k: string; v: string | null; ancho?: boolean }[];
 }) {
   const [copiado, setCopiado] = useState<number | null>(null);
   const u = valor === null ? null : enUnidades(valor);
@@ -53,7 +53,7 @@ export function Resultado({
       {extra && extra.length > 0 && (
         <dl className="res-extra">
           {extra.map((e) => (
-            <div key={e.k}>
+            <div key={e.k} className={e.ancho ? 'ancho' : undefined}>
               <dt>{e.k}</dt>
               <dd>{e.v ?? '—'}</dd>
             </div>

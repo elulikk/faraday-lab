@@ -179,6 +179,7 @@ input:focus { outline: none; border-color: var(--acc); box-shadow: 0 0 0 4px var
 .res-extra div { padding: 9px 13px; border-radius: var(--r); background: var(--surf); border: 1px solid var(--line); }
 .res-extra dt { font-size: 11px; color: var(--dim); text-transform: uppercase; letter-spacing: 0.8px; }
 .res-extra dd { margin: 2px 0 0; font-family: var(--f-tit); font-weight: 700; font-size: 19px; }
+.res-extra .ancho { grid-column: 1 / -1; }
 
 /* ---------- colores ---------- */
 .bandas-sel { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
@@ -207,6 +208,20 @@ input:focus { outline: none; border-color: var(--acc); box-shadow: 0 0 0 4px var
 .pasos-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
 .paso { display: flex; flex-direction: column; align-items: stretch; gap: 4px; }
 .paso-b { min-height: 52px; padding: 0; font-size: 26px; line-height: 1; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.color-det.largo { font-size: 15px; line-height: 25px; }
+.banda-l span { display: block; color: var(--dim); font-weight: 400; }
+@media (max-width: 440px) { .parte { padding: 9px 9px; } .parte-que { font-size: 10.5px; letter-spacing: 0.2px; } .banda-btn { padding: 7px 6px; } .banda-l { font-size: 11.5px; } }
+.bandas-sel.cinco { grid-template-columns: repeat(5, 1fr); gap: 5px; }
+.bandas-res.cinco { grid-template-columns: repeat(4, 1fr); }
+.series { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.serie { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 9px 11px; border-radius: var(--r); background: var(--surf); border: 1px solid var(--line); cursor: pointer; text-align: left; transition: border-color 120ms, background 120ms; }
+.serie:hover { border-color: var(--acc); }
+.serie:active { background: var(--surf2); }
+.serie-n { font-size: 11px; color: var(--dim); letter-spacing: 0.6px; }
+.serie-v { font-family: var(--f-tit); font-weight: 700; font-size: 18px; white-space: nowrap; }
+.serie-d { font-size: 12px; color: var(--dim); }
+.serie.on { border-color: rgba(85, 217, 138, 0.5); }
+.serie.on .serie-d { color: var(--p-tol); font-weight: 600; }
 .paso-t { text-align: center; font-family: var(--f-tit); font-weight: 700; font-size: 16px; padding: 2px 0; color: var(--dim); }
 
 /* ---------- ayuda ---------- */

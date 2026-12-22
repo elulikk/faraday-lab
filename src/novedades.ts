@@ -7,6 +7,18 @@ export interface Version {
 
 export const NOVEDADES: Version[] = [
   {
+    v: '1.3.0',
+    fecha: '22/12/2026',
+    cambios: [
+      'Resistencias de 5 bandas (±1%), tanto para leer los colores como para pasar un valor a colores.',
+      'Valor comercial más cercano en las series E12, E24 y E96, con cuánto se aparta.',
+      '«Midiendo tiene que dar»: entre qué valores está bien el componente según su tolerancia.',
+      'Capacitor: ahora lee 4R7, 4n7, 100n, .47, 22, 479 y la tensión al final (104K100); más prefijos de tensión (1A, 1C, 1E, 1V, 2W, 3A…).',
+      'Arreglado: faltaban las tolerancias dorada ±5% y plateada ±10% (y azul, violeta y gris).',
+      'Arreglado: 4.7 con punto se leía como 47, los valores con decimales como 4,7 Ω se redondeaban y los muy chicos perdían cifras.',
+    ],
+  },
+  {
     v: '1.2.0',
     fecha: '17/12/2026',
     cambios: [

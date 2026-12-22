@@ -16,6 +16,7 @@ export function colorParte(p: Pick<Parte, 'que' | 'ok'>) {
   if (!p.ok) return 'var(--mal)';
   switch (p.que) {
     case 'Tensión': return 'var(--p-ten)';
+    case 'Valor':
     case 'Cifras': return 'var(--p-cif)';
     case 'Multiplicador': return 'var(--p-mul)';
     case 'Tolerancia': return 'var(--p-tol)';
@@ -26,7 +27,8 @@ export function colorParte(p: Pick<Parte, 'que' | 'ok'>) {
 /* Cuerpo de la resistencia: dos bulbos en las puntas y la parte del medio más finita. */
 const CUERPO =
   'M70 30C51 30 40 42 40 63C40 84 51 96 70 96C84 96 88 88 101 88L219 88C232 88 236 96 250 96C269 96 280 84 280 63C280 42 269 30 250 30C236 30 232 38 219 38L101 38C88 38 84 30 70 30Z';
-const X = [62, 108, 146, 236];
+const X4 = [62, 108, 146, 236];
+const X5 = [60, 104, 134, 164, 238];
 const W = 20;
 
 /**
@@ -44,13 +46,16 @@ export function ResBandas({
   onBanda?: (i: number) => void;
   etiquetas?: (string | null)[];
 }) {
+  const cinco = bandas.length === 5; // las de 5 bandas son de película metálica: cuerpo celeste
+  const X = cinco ? X5 : X4;
+  const pad = cinco ? 5 : 9;
   return (
     <svg className="dib res-dib" viewBox="0 0 320 148" role="img" aria-label="Resistencia con bandas de color">
       <defs>
         <linearGradient id="r-cuerpo" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#f1e2bd" />
-          <stop offset="0.35" stopColor="#d9bf88" />
-          <stop offset="1" stopColor="#8f7445" />
+          <stop offset="0" stopColor={cinco ? '#c4e4ee' : '#f1e2bd'} />
+          <stop offset="0.35" stopColor={cinco ? '#86bccd' : '#d9bf88'} />
+          <stop offset="1" stopColor={cinco ? '#3f7487' : '#8f7445'} />
         </linearGradient>
         <linearGradient id="r-brillo" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stopColor="#fff" stopOpacity="0.45" />
@@ -116,9 +121,9 @@ export function ResBandas({
         X.map((x, i) => (
           <rect
             key={i}
-            x={x - 12}
+            x={x - pad}
             y={0}
-            width={W + 24}
+            width={W + pad * 2}
             height={148}
             fill="transparent"
             style={{ cursor: 'pointer' }}
@@ -138,7 +143,7 @@ export function ResBandas({
 export function CapDisco({ texto, partes = [] }: { texto: string; partes?: Parte[] }) {
   const t = texto || '···';
   const n = t.length;
-  const fs = n > 6 ? 23 : n > 4 ? 28 : 34;
+  const fs = n > 8 ? 19 : n > 6 ? 23 : n > 4 ? 28 : 34;
   const cw = fs * 0.68;
   const x0 = 150 - (n * cw) / 2;
   const yb = 72;

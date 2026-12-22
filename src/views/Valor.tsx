@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { color } from '../datos';
-import { bandasDeValor, enUnidades, UNIDADES } from '../logica';
+import { color, type Serie } from '../datos';
+import { bandasDeValor, comercial, corto, enUnidades, fmt, fmtMult, leerOhm, UNIDADES, type NumBandas } from '../logica';
 import { useGuardado, useRepetir, toque } from '../util';
 import { ResBandas } from '../components/Dibujos';
 import { Resultado } from '../components/Resultado';
@@ -17,11 +17,18 @@ const PASOS = [
 ];
 
 const aTexto = (ohm: number, u: number) =>
-  new Intl.NumberFormat('es-AR', { maximumFractionDigits: 6, useGrouping: false }).format(ohm / FACTOR[u]);
+  new Intl.NumberFormat('es-AR', { maximumFractionDigits: 9, useGrouping: false }).format(+(ohm / FACTOR[u]).toPrecision(12));
+
+const NSERIES: { s: Serie; tol: string }[] = [
+  { s: 'E12', tol: '±10%' },
+  { s: 'E24', tol: '±5%' },
+  { s: 'E96', tol: '±1%' },
+];
 
 export function Valor() {
   const [ohm, setOhm] = useGuardado('resOhm', 1000); // Calculadora!R19
   const [uni, setUni] = useGuardado('resUni', 0);
+  const [n, setN] = useGuardado<NumBandas>('valBandas', 4);
   const [txt, setTxt] = useState(() => aTexto(ohm, uni));
   const [editando, setEditando] = useState(false);
 
@@ -29,33 +36,43 @@ export function Valor() {
     if (!editando) setTxt(aTexto(ohm, uni));
   }, [ohm, uni, editando]);
 
-  const fijar = (n: number) => setOhm(Math.min(MAX, Math.max(0, Math.round(n))));
+  const fijar = (n: number) => setOhm(Math.min(MAX, Math.max(0, Math.round(n * 100) / 100)));
   const escribir = (s: string) => {
     setTxt(s);
-    const n = parseFloat(s.replace(/\./g, '').replace(',', '.'));
-    if (!isNaN(n)) fijar(n * FACTOR[uni]);
+    const v = leerOhm(s, FACTOR[uni]);
+    if (v !== null) fijar(v);
     else if (s.trim() === '') fijar(0);
   };
 
-  const r = bandasDeValor(ohm);
-  const u = enUnidades(r.redondeado);
+  const r = bandasDeValor(ohm, n);
+  const bandas = [...r.digitos, r.mult];
 
   return (
     <div className="pag dos">
       <div className="col">
+      <div className="fila-ent">
+        <span className="etq">Cantidad de bandas</span>
+        <div className="seg" role="radiogroup" aria-label="Cantidad de bandas">
+          {([4, 5] as const).map((k) => (
+            <button key={k} type="button" role="radio" aria-checked={n === k} className={n === k ? 'on' : ''} onClick={() => { toque(); setN(k); }}>
+              {k}
+            </button>
+          ))}
+        </div>
+      </div>
       <div className="lienzo" data-tut="res-dibujo">
         <ResBandas
-          bandas={[r.b1, r.b2, r.mult, null]}
-          etiquetas={[String(color(r.b1).digito), String(color(r.b2).digito), `×${fmtMult(color(r.mult).multiplo)}`, null]}
+          bandas={[...bandas, null]}
+          etiquetas={[...r.digitos.map((d) => String(color(d).digito)), `×${fmtMult(color(r.mult).multiplo)}`, null]}
         />
       </div>
 
-      <div className="bandas-res">
-        {[r.b1, r.b2, r.mult].map((id, i) => {
+      <div className={'bandas-res' + (n === 5 ? ' cinco' : '')}>
+        {bandas.map((id, i) => {
           const c = color(id);
           return (
             <div key={i} className="banda-chip" style={{ background: c.hex, color: c.tinta }}>
-              <span className="banda-chip-n">{['1.ª', '2.ª', 'Mult.'][i]}</span>
+              <span className="banda-chip-n">{i === bandas.length - 1 ? 'Mult.' : `${i + 1}.ª`}</span>
               <span className="banda-chip-c">{c.nombre}</span>
             </div>
           );
@@ -100,11 +117,39 @@ export function Valor() {
 
       {!r.exacto && (
         <p className="aviso">
-          Con dos cifras no se puede pintar {enUnidades(ohm).v[0]} Ω exacto: los colores dan {u.v[0]} Ω.
+          Con {n === 5 ? 'tres' : 'dos'} cifras no se puede pintar {enUnidades(ohm).v[0]} Ω exacto: los colores dan {enUnidades(r.redondeado).v[0]} Ω.
         </p>
       )}
 
       <Resultado sistema="res" valor={r.redondeado} />
+
+      {ohm > 0 && (
+        <div data-tut="series">
+          <span className="etq">Valor comercial más cercano <small>· tocá para usarlo</small></span>
+          <div className="series">
+            {NSERIES.map(({ s, tol }) => {
+              const c = comercial(ohm, s)!;
+              const justo = Math.abs(c.desvio) < 0.005;
+              return (
+                <button
+                  key={s}
+                  type="button"
+                  className={'serie' + (justo ? ' on' : '')}
+                  onClick={() => {
+                    toque();
+                    fijar(c.valor);
+                    if (!bandasDeValor(c.valor, n).exacto) setN(5);
+                  }}
+                >
+                  <span className="serie-n">{s} <small>{tol}</small></span>
+                  <span className="serie-v">{corto(c.valor, 'res')}</span>
+                  <span className="serie-d">{justo ? 'justo' : `${c.desvio > 0 ? '+' : '−'}${fmt(Math.abs(c.desvio), 2)}%`}</span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      )}
       </div>
     </div>
   );
@@ -132,11 +177,4 @@ function useLatest<T>(v: T) {
   const r = useRef(v);
   r.current = v;
   return r;
-}
-
-function fmtMult(m: number) {
-  if (m >= 1e9) return '1G';
-  if (m >= 1e6) return `${m / 1e6}M`;
-  if (m >= 1e3) return `${m / 1e3}k`;
-  return m.toLocaleString('es-AR');
 }
